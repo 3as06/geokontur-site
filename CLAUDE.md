@@ -24,7 +24,9 @@
 ## Публикация
 
 - GitHub: https://github.com/3as06/geokontur-site (ветка `main`), GitHub Pages: https://3as06.github.io/geokontur-site/ — для показа клиенту. После правок: пересобрать, commit, `git push` — Pages обновится сам.
-- Боевой вариант (обсуждено с пользователем): российский shared-хостинг (Beget/Timeweb/Reg.ru) + домен .ru; сервер/VPS не нужен. Клиенту нужна почта на своём домене — рекомендован тариф хостинга с почтой (альтернатива: VK WorkSpace / Яндекс 360).
+- Боевой вариант (выбрано пользователем): **Beget, тариф «Блог»** (~420 ₽/мес при оплате за год, почта на домене входит, SSL Let's Encrypt бесплатно) + домен .ru на клиента. Сервер/VPS не нужен.
+- Выкладка: архив `deploy/site.zip` (в .gitignore; только html + css + js, без `_build`, `CLAUDE.md`, `_config.yml`) → файловый менеджер Beget → `домен/public_html`, распаковать.
+- Почта Beget для PHP-формы: SMTP `smtp.beget.com:465` (SSL), IMAP `imap.beget.com:993`.
 
 ## Следующие шаги
 
