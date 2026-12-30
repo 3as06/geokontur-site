@@ -49,26 +49,6 @@
     }
   });
 
-  // Вкладки
-  document.querySelectorAll('[data-tabs]').forEach(function (tabs) {
-    var btns = tabs.querySelectorAll('[role="tab"]');
-    btns.forEach(function (btn, i) {
-      btn.addEventListener('click', function () { select(i); });
-      btn.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowRight') { select((i + 1) % btns.length); btns[(i + 1) % btns.length].focus(); }
-        if (e.key === 'ArrowLeft') { var j = (i - 1 + btns.length) % btns.length; select(j); btns[j].focus(); }
-      });
-    });
-    function select(idx) {
-      btns.forEach(function (b, i) {
-        var on = i === idx;
-        b.setAttribute('aria-selected', on);
-        b.tabIndex = on ? 0 : -1;
-        document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
-      });
-    }
-  });
-
   // Подсветка активного раздела в якорном меню
   var anchorLinks = document.querySelectorAll('.anchor-nav a, .price-side a');
   if (anchorLinks.length && 'IntersectionObserver' in window) {
@@ -101,6 +81,73 @@
   } else {
     reveals.forEach(function (el) { el.classList.add('is-in'); });
   }
+
+  // Запуск один раз, когда блок появился на экране
+  function onceVisible(el, margin, fn) {
+    if (!('IntersectionObserver' in window)) { fn(); return; }
+    var o = new IntersectionObserver(function (en) {
+      if (en.some(function (e) { return e.isIntersecting; })) { o.disconnect(); fn(); }
+    }, { rootMargin: margin });
+    o.observe(el);
+  }
+
+  // Пять направлений: волна 1 → 5. На сенсорных экранах, где нет наведения, клинья остаются.
+  document.querySelectorAll('[data-five]').forEach(function (five) {
+    var items = five.querySelectorAll('.five__item');
+    var touch = window.matchMedia('(hover: none)').matches;
+    if (reduce) { if (touch) items.forEach(function (el) { el.classList.add('is-lit'); }); return; }
+    onceVisible(five, '0px 0px -20% 0px', function () {
+      items.forEach(function (el, i) {
+        setTimeout(function () { el.classList.add('is-lit'); }, 200 + i * 220);
+        if (!touch) setTimeout(function () { el.classList.remove('is-lit'); }, 900 + i * 220);
+      });
+    });
+  });
+
+  // Карта присутствия: заливка от Москвы, подсказки, выделение округа
+  document.querySelectorAll('[data-geo]').forEach(function (map) {
+    var regs = map.querySelectorAll('.geo__r');
+    var tip = map.querySelector('.geo__tip');
+    var chips = map.parentElement.querySelectorAll('.geo__chip');
+    var pinned = null;
+    if (reduce) map.classList.add('is-in', 'is-done');
+    else onceVisible(map, '0px 0px -30% 0px', function () {
+      map.classList.add('is-in');
+      setTimeout(function () { map.classList.add('is-done'); }, 2600);
+    });
+
+    function focus(fo) {
+      map.classList.toggle('has-focus', !!fo);
+      regs.forEach(function (r) { r.classList.toggle('is-focus', r.dataset.fo === fo && r.classList.contains('is-on')); });
+    }
+    chips.forEach(function (c) {
+      c.setAttribute('aria-pressed', 'false');
+      c.addEventListener('mouseenter', function () { focus(c.dataset.fo); });
+      c.addEventListener('mouseleave', function () { focus(pinned); });
+      c.addEventListener('click', function () {
+        pinned = pinned === c.dataset.fo ? null : c.dataset.fo;
+        chips.forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.fo === pinned); });
+        focus(pinned);
+      });
+    });
+
+    function show(e) {
+      var r = e.target.closest('.geo__r');
+      if (!r) { tip.hidden = true; return; }
+      tip.textContent = r.dataset.name;
+      var s = document.createElement('small');
+      s.textContent = r.classList.contains('is-on') ? 'Работаем в регионе' : 'Выезд по согласованию';
+      tip.appendChild(s);
+      tip.hidden = false;
+      var b = map.getBoundingClientRect();
+      var x = Math.min(Math.max(e.clientX - b.left + 14, 0), b.width - tip.offsetWidth);
+      var y = e.clientY - b.top - tip.offsetHeight - 12;
+      tip.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    }
+    map.addEventListener('pointermove', show);
+    map.addEventListener('click', show);
+    map.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') tip.hidden = true; });
+  });
 
   // Маска телефона
   document.querySelectorAll('input[type="tel"]').forEach(function (input) {

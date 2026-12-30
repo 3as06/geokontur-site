@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-import os, sys
+import json, os, sys
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 P = {  # пути иконок (стиль Lucide, stroke)
  'phone': '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+ 'drone': '<circle cx="5" cy="6" r="3"/><circle cx="19" cy="6" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M7 8l2 2M17 8l-2 2M7 16l2-2M17 16l-2-2"/>',
  'mail': '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
  'pin': '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
  'clock': '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
@@ -50,6 +51,11 @@ def i(name, cls='ico'):
 def ph(label, hint='Место для фото', cls='', icon='image'):
     return '<div class="ph %s" role="img" aria-label="Место для фотографии: %s">%s<span class="ph__label">%s</span><span class="ph__hint">%s</span></div>' % (cls, label, i(icon), label, hint)
 
+def photo(name, alt, ratio='4x3', pos='50% 50%', lazy=True):
+    '''Фото из images/ (WebP). ratio: 4x3, 16x10, 16x9, 4x5, 3x4; pos — какая часть кадра видна при обрезке.'''
+    return '<img class="photo photo--%s" src="images/%s.webp" alt="%s" style="object-position:%s"%s>' % (
+        ratio, name, alt, pos, ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high"')
+
 def T(s):  # плейсхолдер текста для замены
     return '<span class="placeholder-text">%s</span>' % s
 
@@ -70,44 +76,32 @@ LOGO = '''<a class="logo" href="index.html" aria-label="%s — на главну
   <span class="logo__text"><span class="logo__name">%s</span><span class="logo__sub">Инженерная геодезия</span></span>
 </a>''' % (NAME, NAME)
 
+# Пять направлений: (якорь, название, пункты меню). Из этого списка строятся
+# меню, подвал, форма, блок цифр на главной и якоря страницы услуг.
+DIRS = [
+ ('gro', 'Геодезическая разбивочная основа (ГРО)', 'ГРО', ['Создание ГРО', 'Закладка пунктов', 'Приёмка ГРО от заказчика', 'Освидетельствование пунктов']),
+ ('support', 'Сопровождение строительства', 'Сопровождение строительства', ['Геодезист на объекте', 'Разбивочные работы', 'Вынос осей', 'Контроль от заказчика']),
+ ('monitoring', 'Мониторинг осадок', 'Мониторинг осадок', ['Наблюдение за осадками', 'Измерение кренов', 'Закладка марок', 'Окружающая застройка']),
+ ('survey', 'Топографическая и\u00a0аэрофотосъёмка', 'Топографическая и\u00a0аэрофотосъёмка', ['Топоплан М 1:500', 'Аэрофотосъёмка с БПЛА', 'Ортофотоплан', 'Подсчёт объёмов']),
+ ('asbuilt', 'Исполнительная документация', 'Исполнительная документация', ['Исполнительные схемы', 'Съёмка сетей', 'Акты разбивки', 'Комплект для сдачи']),
+]
+
 MEGA = '''
-<div class="mega" role="region" aria-label="Каталог услуг">
-  <div><div class="mega__title">Частным клиентам</div><ul>
-    <li><a href="services.html#private">Топосъёмка участка</a></li>
-    <li><a href="services.html#private">Вынос границ участка</a></li>
-    <li><a href="services.html#private">Геология участка</a></li>
-    <li><a href="services.html#private">Технический план дома</a></li>
-    <li><a href="services.html#private">Ситуационный план</a></li></ul></div>
-  <div><div class="mega__title">Съёмки и координаты</div><ul>
-    <li><a href="services.html#survey">Топоплан для проекта</a></li>
-    <li><a href="services.html#survey">Съёмка коммуникаций</a></li>
-    <li><a href="services.html#survey">Лазерное сканирование</a></li>
-    <li><a href="services.html#survey">Фасадная съёмка</a></li>
-    <li><a href="services.html#survey">Пересчёт координат</a></li></ul></div>
-  <div><div class="mega__title">Геодезия для стройки</div><ul>
-    <li><a href="services.html#construction">Создание ГРО</a></li>
-    <li><a href="services.html#construction">Разбивочные работы</a></li>
-    <li><a href="services.html#construction">Вынос осей</a></li>
-    <li><a href="services.html#construction">Исполнительная съёмка</a></li>
-    <li><a href="services.html#construction">Сопровождение строительства</a></li></ul></div>
-  <div><div class="mega__title">Инженерные изыскания</div><ul>
-    <li><a href="services.html#research">Геодезические изыскания</a></li>
-    <li><a href="services.html#research">Геоподоснова</a></li>
-    <li><a href="services.html#research">Геологические изыскания</a></li>
-    <li><a href="services.html#research">Геотехнические изыскания</a></li>
-    <li><a href="services.html#research">Гидрогеология</a></li></ul></div>
+<div class="mega" role="region" aria-label="Каталог услуг">%s
   <div class="mega__foot">
     <a class="link-arrow" href="services.html">Все услуги %s</a>
     <a class="link-arrow" href="prices.html">Цены на работы %s</a>
   </div>
-</div>''' % (i('arrow', ''), i('arrow', ''))
+</div>''' % (''.join('<div><a class="mega__title" href="services.html#%s">%s</a><ul>%s</ul></div>' % (
+    d[0], d[2], ''.join('<li><a href="services.html#%s">%s</a></li>' % (d[0], x) for x in d[3])) for d in DIRS),
+  i('arrow', ''), i('arrow', ''))
 
 def header(active):
     def cur(p): return ' aria-current="page"' if p == active else ''
     return '''<a class="skip-link" href="#main">Перейти к содержимому</a>
 <div class="topbar"><div class="container">
   <div class="topbar__group">
-    <span class="topbar__item">%s Москва и Московская область</span>
+    <span class="topbar__item">%s Москва · выезд на объекты по России</span>
     <span class="topbar__item topbar__group--hide">%s %s</span>
   </div>
   <div class="topbar__group">
@@ -149,7 +143,7 @@ FOOTER = '''
   <div class="footer__top">
     <div>
       %s
-      <p class="footer__about">Инженерно-геодезическая компания. Геодезия, топосъёмка и инженерные изыскания для частных клиентов, проектировщиков и застройщиков в Москве и Московской области.</p>
+      <p class="footer__about">Инженерно-геодезическая компания. Геодезическое обеспечение строительства для генподрядчиков, застройщиков и проектных организаций.</p>
       <div class="socials">
         <a href="#" aria-label="ВКонтакте">VK</a>
         <a href="#" aria-label="Telegram">TG</a>
@@ -159,11 +153,7 @@ FOOTER = '''
     <div>
       <h4>Услуги</h4>
       <ul>
-        <li><a href="services.html#private">Частным клиентам</a></li>
-        <li><a href="services.html#survey">Съёмки и координаты</a></li>
-        <li><a href="services.html#construction">Геодезия для стройки</a></li>
-        <li><a href="services.html#research">Инженерные изыскания</a></li>
-        <li><a href="services.html#more">Другие работы</a></li>
+        %s
       </ul>
     </div>
     <div>
@@ -194,7 +184,8 @@ FOOTER = '''
 <script src="js/main.js"></script>
 </body>
 </html>
-''' % (LOGO, PHONE_HREF, PHONE, HOURS, EMAIL, EMAIL, ADDRESS, NAME)
+''' % (LOGO, ''.join('<li><a href="services.html#%s">%s</a></li>' % (d[0], d[2]) for d in DIRS),
+       PHONE_HREF, PHONE, HOURS, EMAIL, EMAIL, ADDRESS, NAME)
 
 def head(title, desc):
     return '''<!DOCTYPE html>
@@ -236,36 +227,30 @@ def page_hero(crumb, eyebrow, h1, lead, extra=''):
   <p>%s</p>%s
 </div></section>''' % (CONTOURS, crumb, eyebrow, h1, lead, extra)
 
-def lead_form(title='Рассчитаем стоимость', sub='Опишите задачу или пришлите ТЗ, кадастровый номер — инженер перезвонит в течение рабочего дня.', fid='f1'):
+def lead_form(title='Рассчитаем стоимость', sub='Опишите задачу или пришлите ТЗ и проект — инженер перезвонит в течение рабочего дня.', fid='f1'):
     return '''<div class="form" id="form">
   <div class="form__body">
     <h3>%s</h3>
     <p class="form__sub">%s</p>
     <form data-lead novalidate>
       <div class="form__row">
-        <div class="field"><label for="%s-name">Ваше имя</label><input id="%s-name" name="name" autocomplete="name" required><span class="field__error">Укажите имя</span></div>
+        <div class="field"><label for="%s-name">Имя и компания</label><input id="%s-name" name="name" autocomplete="name" required><span class="field__error">Укажите имя</span></div>
         <div class="field"><label for="%s-tel">Телефон</label><input id="%s-tel" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required><span class="field__error">Введите номер полностью</span></div>
       </div>
       <div class="field"><label for="%s-svc">Что нужно сделать</label>
         <select id="%s-svc" name="service">
           <option>Пока не знаю — нужна консультация</option>
-          <option>Топосъёмка участка</option>
-          <option>Вынос границ участка</option>
-          <option>Вынос осей / разбивочные работы</option>
-          <option>Исполнительная съёмка</option>
-          <option>Сопровождение строительства</option>
-          <option>Создание ГРО</option>
-          <option>Инженерные изыскания</option>
-          <option>Геология участка</option>
+          %s
           <option>Другое</option>
         </select></div>
-      <div class="field"><label for="%s-msg">Комментарий <span style="color:var(--muted);font-weight:400">— необязательно</span></label><textarea id="%s-msg" name="message" placeholder="Адрес объекта, площадь, сроки, кадастровый номер"></textarea></div>
+      <div class="field"><label for="%s-msg">Комментарий <span style="color:var(--muted);font-weight:400">— необязательно</span></label><textarea id="%s-msg" name="message" placeholder="Объект, регион, стадия работ, сроки"></textarea></div>
       <label class="check field"><input type="checkbox" name="agree" required checked> <span>Согласен на обработку персональных данных в соответствии с <a href="privacy.html">политикой конфиденциальности</a></span></label>
       <button class="btn btn--primary btn--block" type="submit">Отправить заявку %s</button>
     </form>
   </div>
   <div class="form__ok" role="status">%s<h3>Заявка отправлена</h3><p class="form__sub">Спасибо! Инженер свяжется с вами в рабочее время.</p></div>
-</div>''' % (title, sub, fid, fid, fid, fid, fid, fid, fid, fid, i('send', 'ico'), i('check-circle'))
+</div>''' % (title, sub, fid, fid, fid, fid, fid, fid,
+       ''.join('<option>%s</option>' % d[1] for d in DIRS), fid, fid, i('send', 'ico'), i('check-circle'))
 
 def cta_section(title='Не уверены, какие работы нужны?', text='Опишите задачу — практикующий инженер подскажет решение, состав работ и ориентировочную стоимость. Бесплатно и без лишних услуг.', fid='f1'):
     return '''<section class="section section--dark" id="request">%s<div class="container"><div class="cta">
@@ -293,35 +278,61 @@ ARROW = i('arrow', '')
 def task(q, a, href, n):
     return '<a class="task" href="%s"><span class="task__num">%02d</span><span class="task__q">%s</span><span class="task__a">%s</span><span class="task__more">Подробнее %s</span></a>' % (href, n, q, a, ARROW)
 
-tasks_home = [
- ('Ставите забор или спорите о границе с соседом', 'Вынесем границы участка на местность по сведениям ЕГРН, закрепим точки межевыми знаками.', 'services.html#private'),
- ('Подводите газ, воду или электричество', 'Подготовим ситуационный план и топосъёмку для заявки в сетевую организацию.', 'services.html#private'),
- ('Проектируете дом', 'Выполним топографическую съёмку участка М 1:500 — основу для архитектора.', 'services.html#private'),
- ('Выбираете фундамент', 'Пробурим скважины, исследуем грунт в лаборатории, дадим отчёт с рекомендациями.', 'services.html#private'),
- ('Начинаете строить дом', 'Вынесем оси дома на участок по проекту, оформим акт разбивки.', 'services.html#construction'),
- ('Построили дом, баню или гараж', 'Подготовим технический план для постановки объекта на кадастровый учёт.', 'services.html#private'),
- ('В выписке ЕГРН координаты, а навигатор их не понимает', 'Переведём координаты МСК-50 в GPS (WGS-84) и обратно.', 'services.html#survey'),
-]
 tasks_build = [
- ('На площадке нет опорных точек', 'Создадим геодезическую разбивочную основу (ГРО): заложим пункты по нормативам.', 'services.html#construction'),
- ('Получили ГРО от заказчика', 'Проверим пункты разбивочной основы до начала работ и оформим акт.', 'services.html#construction'),
- ('Нужно перенести проект на площадку', 'Вынесем оси и точки: сваи, колонны, анкерные болты, конструктивы.', 'services.html#construction'),
- ('На стройке нет своего геодезиста', 'Возьмём геодезию на себя на весь срок строительства — с фиксированной ставкой.', 'services.html#construction'),
- ('Сдаёте выполненные работы', 'Сделаем исполнительную съёмку и подготовим исполнительные схемы.', 'services.html#construction'),
- ('Начинаете проектировать', 'Выполним инженерно-геодезические и геологические изыскания для проекта и экспертизы.', 'services.html#research'),
- ('Согласуете объект у аэродрома', 'Пересчитаем координаты в ПЗ-90.11 / ПЗ-90.02 для Росавиации.', 'services.html#survey'),
+ ('На площадке нет опорных точек', 'Создадим геодезическую разбивочную основу: заложим пункты и передадим каталог координат и высот.', 'services.html#gro'),
+ ('Получили ГРО от заказчика', 'Проверим пункты разбивочной основы до начала работ и оформим акт приёмки.', 'services.html#gro'),
+ ('На стройке нет своего геодезиста', 'Возьмём геодезию на себя на весь срок строительства — с фиксированной ставкой.', 'services.html#support'),
+ ('Рядом с котлованом стоят здания', 'Организуем мониторинг осадок и кренов вашего объекта и окружающей застройки.', 'services.html#monitoring'),
+ ('Нужна подоснова для проектирования', 'Выполним топографическую съёмку, большие территории снимем с беспилотника.', 'services.html#survey'),
+ ('Нужно посчитать объёмы земляных работ', 'Построим цифровую модель рельефа по аэрофотосъёмке и подсчитаем объёмы.', 'services.html#survey'),
+ ('Сдаёте выполненные работы', 'Сделаем исполнительную съёмку и подготовим схемы для технадзора и заказчика.', 'services.html#asbuilt'),
 ]
 def task_grid(lst):
     s = ''.join(task(q, a, h, n + 1) for n, (q, a, h) in enumerate(lst))
     s += '<a class="task task--cta" href="contacts.html#form"><span class="task__num">—</span><span class="task__q">Не нашли свою задачу?</span><span class="task__a">Опишите её — подскажем, что нужно, и лишнего не предложим.</span><span class="task__more">Задать вопрос %s</span></a>' % ARROW
     return '<div class="task-grid">%s</div>' % s
 
-def dir_card(n, title, items, href, photo):
-    lis = ''.join('<li>%s</li>' % x for x in items)
-    return '<a class="dir reveal" href="%s">%s<div class="dir__body"><div class="dir__num">%s</div><h3>%s</h3><ul>%s</ul><span class="link-arrow">Подробнее %s</span></div></a>' % (href, ph(photo), n, title, lis, ARROW)
+def five():
+    '''Пять направлений крупными цифрами: клин вырастает за цифрой при наведении и один раз по очереди при появлении.'''
+    return '<ul class="five" data-five>%s</ul>' % ''.join(
+        '<li><a class="five__item" href="services.html#%s"><span class="five__num" data-n="%d"><span>%d</span></span><span class="five__cap">%s\u00a0<span class="five__arr" aria-hidden="true">↗</span></span></a></li>'
+        % (d[0], n + 1, n + 1, d[1]) for n, d in enumerate(DIRS))
+
+# ---------- География присутствия ----------
+# Регионы, где компания работает (подсвечены оранжевым). Коды — ISO 3166-2, полный список в _build/russia-map.json.
+# ВНИМАНИЕ: сейчас это ПРИМЕР (Центральный, Северо-Западный и Приволжский округа) — заменить на данные клиента.
+GEO_DISTRICTS = ['ЦФО', 'СЗФО', 'ПФО']   # округа целиком
+GEO_EXTRA = []                           # отдельные регионы, например ['RU-KDA', 'RU-TYU']
+GEO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'russia-map.json'), encoding='utf-8'))
+
+def geography():
+    on = [r for r in GEO['regions'] if r['fo'] in GEO_DISTRICTS or r['id'] in GEO_EXTRA]
+    ids = set(r['id'] for r in on)
+    mx, my = GEO['moscow']
+    paths = ''
+    for r in GEO['regions']:
+        act = r['id'] in ids
+        dist = ((r['c'][0] - mx) ** 2 + (r['c'][1] - my) ** 2) ** .5
+        paths += '<path class="geo__r%s" data-fo="%s" data-name="%s" style="--d:%dms" d="%s"/>' % (
+            ' is-on' if act else '', r['fo'], r['name'], dist * 2.2, r['d'])
+    fos = [(k, v) for k, v in GEO['districts'].items() if any(r['fo'] == k for r in on)]
+    chips = ''.join('<li><button type="button" class="geo__chip" data-fo="%s">%s<b>%d</b></button></li>' % (
+        k, v, sum(r['fo'] == k for r in on)) for k, v in fos)
+    return '''<section class="section geo" id="geography"><div class="container">
+  <div class="section-head reveal">
+    <div><div class="eyebrow">География присутствия</div><h2>Работаем по всей стране</h2></div>
+    <p>Выезжаем на объекты со своим оборудованием. Нет вашего региона на карте — напишите, обсудим выезд. %s</p>
+  </div>
+  <ul class="geo__chips reveal" aria-label="Федеральные округа">%s</ul>
+  <div class="geo__map" data-geo>
+    <svg viewBox="0 0 %d %d" role="img" aria-label="Карта России: выделены регионы, где работает компания">%s<g class="geo__msk" transform="translate(%s %s)"><circle class="geo__pulse" r="5"/><circle r="4.5"/></g></svg>
+    <div class="geo__tip" hidden></div>
+  </div>
+  <div class="geo__legend"><span class="geo__key geo__key--on">Регионы, где мы работаем</span><span class="geo__key">Выезд по согласованию</span></div>
+</div></section>''' % (T('Список регионов — пример, уточнить у клиента'), chips, GEO['w'], GEO['h'], paths, mx, my)
 
 steps_data = [
- ('Заявка', 'Описываете задачу или присылаете ТЗ, проект, кадастровый номер.'),
+ ('Заявка', 'Описываете задачу или присылаете ТЗ, проект, стройгенплан.'),
  ('Состав и цена', 'Подбираем работы под задачу и называем точную стоимость и сроки.'),
  ('Выезд на объект', 'Геодезист с поверенным оборудованием выполняет измерения.'),
  ('Обработка', 'Камеральная обработка, контроль точности, подготовка чертежей.'),
@@ -332,14 +343,14 @@ def steps(light=False):
     return '<div class="steps%s">%s</div>' % (' steps--light' if light else '', s)
 
 deliver_data = [
- ('Топографическая съёмка', 'Топографический план М 1:500 в DWG и PDF'),
- ('Вынос осей, разбивочные работы', 'Акт разбивки и исполнительная схема'),
- ('Вынос границ участка', 'Акт выноса границ со схемой привязок'),
  ('Создание ГРО', 'Технический отчёт, каталог координат и высот, схема ГРО, акты'),
- ('Исполнительная съёмка', 'Исполнительные схемы для сдачи этапов'),
- ('Инженерные изыскания', 'Технический отчёт для проекта и экспертизы'),
- ('Мониторинг деформаций', 'Ведомость перемещений после каждого цикла, итоговый отчёт'),
- ('Геология участка', 'Отчёт с разрезами скважин и свойствами грунтов'),
+ ('Приёмка ГРО от заказчика', 'Акт приёмки и ведомость контрольных измерений'),
+ ('Сопровождение строительства', 'Акты разбивки, исполнительные схемы, журнал работ'),
+ ('Мониторинг осадок', 'Ведомость перемещений после каждого цикла, итоговый отчёт'),
+ ('Топографическая съёмка', 'Топографический план М 1:500 в DWG и PDF'),
+ ('Аэрофотосъёмка', 'Ортофотоплан, цифровая модель рельефа, ведомость объёмов'),
+ ('Исполнительная съёмка', 'Исполнительные схемы и чертежи по видам работ'),
+ ('Исполнительная документация', 'Комплект в бумажном и электронном виде для сдачи этапа'),
 ]
 def deliver():
     rows = ''.join('<div class="deliver__row"><span class="deliver__work">%s</span><span class="deliver__doc">%s%s</span></div>' % (w, i('file'), d) for w, d in deliver_data)
@@ -352,18 +363,18 @@ def review(text, who, what):
     return '<article class="review reveal">%s<p class="review__text">%s</p><div class="review__author"><span class="review__avatar">%s</span><div><strong>%s</strong><span>%s</span></div></div></article>' % (stars(), text, i('user'), who, what)
 
 reviews_html = '<div class="reviews">' + \
-  review('«Обратились за выносом осей под фундамент дома. Геодезист приехал на следующий день, всё выставил и подробно объяснил строителям. Документы получили сразу.»', 'Имя Фамилия', 'Частный дом, Московская обл.') + \
-  review('«Заказывали топосъёмку участка для проекта и подключения газа. Сделали быстро, план приняли без замечаний. Отдельно спасибо за консультацию по документам.»', 'Имя Фамилия', 'Топосъёмка участка') + \
+  review('«Передали компании создание разбивочной основы на линейном объекте. Пункты заложили в срок, отчёт и каталог координат заказчик принял без замечаний.»', 'Имя Фамилия', 'Генподрядчик, автодорога') + \
+  review('«Заказывали мониторинг осадок соседних зданий на время устройства котлована. Циклы выполняют по графику, ведомости приходят сразу после измерений.»', 'Имя Фамилия', 'Застройщик, бизнес-центр') + \
   review('«Компания ведёт геодезическое сопровождение на нашем объекте. Работают чётко, исполнительная документация всегда в срок, замечаний от технадзора нет.»', 'Имя Фамилия', 'Генподрядчик, жилой комплекс') + '</div>'
 
 home = '''
 <section class="hero">%s<div class="container">
   <div>
-    <div class="eyebrow">Геодезическая компания · Москва и область</div>
-    <h1>Точная геодезия для&nbsp;стройки, проекта и&nbsp;<em>вашего участка</em></h1>
-    <p class="hero__lead">Инженерно-геодезическая организация с лицензией и допуском СРО. Работаем с частными владельцами, проектировщиками и застройщиками — от участка под дом до мостов и автодорог.</p>
+    <div class="eyebrow">Геодезия для строительных компаний</div>
+    <h1>Геодезическое обеспечение <em>строительства</em></h1>
+    <p class="hero__lead">Работаем с генподрядчиками, застройщиками и проектными организациями: от разбивочной основы до исполнительной документации. Лицензия и допуск СРО.</p>
     <div class="btn-row">
-      <a class="btn btn--primary" href="#help">Чем мы можем помочь %s</a>
+      <a class="btn btn--primary" href="#directions">Направления работ %s</a>
       <a class="btn btn--ghost-light" href="contacts.html#form">Рассчитать стоимость</a>
     </div>
     <div class="hero__badges">
@@ -375,12 +386,17 @@ home = '''
   <div class="hero__media">
     <span class="hero__coords hero__coords--tl">N 55°45′21″ · E 37°37′04″</span>
     %s
-    <div class="hero__card"><span class="hero__card-ico">%s</span><div><strong>Выезд от 1 дня</strong><span>по Москве и Московской области</span></div></div>
+    <div class="hero__card"><span class="hero__card-ico">%s</span><div><strong>Выезд от 1 дня</strong><span>по согласованию с заказчиком</span></div></div>
     <span class="hero__coords hero__coords--br">МСК-50 · М 1:500</span>
   </div>
 </div></section>
 
-<section class="stats"><div class="container"><div class="stats__grid">
+<section class="section section--five" id="directions"><div class="container">
+  <h2 class="five__title">Основные направления деятельности</h2>
+  %s
+</div></section>
+
+<section class="stats stats--top"><div class="container"><div class="stats__grid">
   <div class="stat"><div class="stat__num">12<sup>+</sup></div><div class="stat__label">лет на рынке инженерной геодезии</div></div>
   <div class="stat"><div class="stat__num">1500<sup>+</sup></div><div class="stat__label">выполненных объектов</div></div>
   <div class="stat"><div class="stat__num">1 мм</div><div class="stat__label">точность на ответственных объектах</div></div>
@@ -390,28 +406,9 @@ home = '''
 <section class="section" id="help"><div class="container">
   <div class="section-head reveal">
     <div><div class="eyebrow">Чем мы можем помочь</div><h2>Выберите свою ситуацию — мы подскажем решение</h2></div>
-    <p>Не нужно разбираться в терминах. Найдите задачу, с которой столкнулись, — и мы скажем, какие работы нужны и сколько они стоят.</p>
+    <p>Типовые задачи генподрядчика, застройщика и проектировщика. Найдите свою — рассчитаем состав работ, сроки и стоимость.</p>
   </div>
-  <div data-tabs>
-    <div class="tabs__list" role="tablist" aria-label="Тип задачи">
-      <button class="tabs__btn" role="tab" id="t-home" aria-controls="p-home" aria-selected="true">%s Участок и дом</button>
-      <button class="tabs__btn" role="tab" id="t-build" aria-controls="p-build" aria-selected="false" tabindex="-1">%s Стройка и проект</button>
-    </div>
-    <div class="tabs__panel" role="tabpanel" id="p-home" aria-labelledby="t-home">%s</div>
-    <div class="tabs__panel" role="tabpanel" id="p-build" aria-labelledby="t-build" hidden>%s</div>
-  </div>
-</div></section>
-
-<section class="section section--soft"><div class="container">
-  <div class="section-head reveal">
-    <div><div class="eyebrow">Направления</div><h2>Полный цикл геодезических работ и изысканий</h2></div>
-    <p>Выполняем работы своими силами и своим оборудованием: от одной точки выноса до комплексных изысканий и сопровождения стройки на весь срок.</p>
-  </div>
-  <div class="dir-grid">%s%s%s%s</div>
-  <div class="btn-row" style="margin-top:40px">
-    <a class="btn btn--primary" href="services.html">Весь каталог услуг %s</a>
-    <a class="btn btn--outline" href="prices.html">Смотреть цены</a>
-  </div>
+  %s
 </div></section>
 
 <section class="section section--dark">%s<div class="container" style="position:relative">
@@ -430,7 +427,7 @@ home = '''
       <h2>Инженеры, которые сами работали в&nbsp;поле</h2>
       <p class="lead">Руководитель компании — инженер-геодезист с многолетним полевым опытом. Поэтому мы подбираем в команду опытных специалистов, а не вчерашних выпускников.</p>
       <ul class="check-list">
-        <li>%s<span><strong>Сложные объекты.</strong> Мосты, автодороги, железные дороги, газопроводы, аэропорты — и обычные участки под дом.</span></li>
+        <li>%s<span><strong>Сложные объекты.</strong> Мосты, автодороги, железные дороги, газопроводы, аэропорты, жилые и промышленные комплексы.</span></li>
         <li>%s<span><strong>Честная цена.</strong> Не скрываем стоимость услуг и не навязываем лишних работ.</span></li>
         <li>%s<span><strong>Документы по нормам.</strong> Лицензия, допуск СРО, система качества ISO 9001.</span></li>
       </ul>
@@ -449,15 +446,15 @@ home = '''
 
 <section class="section section--dark"><div class="container">
   <div class="section-head reveal">
-    <div><div class="eyebrow">Объекты</div><h2>Работаем на объектах любой сложности</h2></div>
-    <p>Основная специализация — линейные и технически сложные объекты, где важна миллиметровая точность.</p>
+    <div><div class="eyebrow">Объекты</div><h2>Работаем в любых условиях</h2></div>
+    <p>Горы, лес, степь, глубокий снег — фотографии с наших выездов. Приезжаем на объект со своим оборудованием.</p>
   </div>
   <div class="obj-grid">
-    <figure class="obj obj--lg reveal" style="margin:0">%s<figcaption class="obj__cap"><strong>Мостовой переход</strong><span>ГРО · разбивка</span></figcaption></figure>
-    <figure class="obj obj--lg reveal" style="margin:0">%s<figcaption class="obj__cap"><strong>Реконструкция автодороги</strong><span>изыскания · сопровождение</span></figcaption></figure>
-    <figure class="obj reveal" style="margin:0">%s<figcaption class="obj__cap"><strong>Газопровод</strong><span>исполнительная</span></figcaption></figure>
-    <figure class="obj reveal" style="margin:0">%s<figcaption class="obj__cap"><strong>Жилой комплекс</strong><span>сопровождение</span></figcaption></figure>
-    <figure class="obj reveal" style="margin:0">%s<figcaption class="obj__cap"><strong>Частный дом</strong><span>топосъёмка · оси</span></figcaption></figure>
+    <figure class="obj obj--lg reveal" style="margin:0">%s<figcaption class="obj__cap"><strong>Трубопровод</strong><span>линейный объект</span></figcaption></figure>
+    <figure class="obj obj--lg reveal" style="margin:0">%s<figcaption class="obj__cap"><strong>Автомобильная дорога</strong><span>тахеометр</span></figcaption></figure>
+    <figure class="obj reveal" style="margin:0">%s<figcaption class="obj__cap"><strong>Горный пункт</strong><span>триангуляция</span></figcaption></figure>
+    <figure class="obj reveal" style="margin:0">%s<figcaption class="obj__cap"><strong>Зимний выезд</strong><span>GNSS</span></figcaption></figure>
+    <figure class="obj reveal" style="margin:0">%s<figcaption class="obj__cap"><strong>Пункт в поле</strong><span>GNSS</span></figcaption></figure>
   </div>
 </div></section>
 
@@ -469,35 +466,21 @@ home = '''
   %s
 </div></section>
 
-<section class="section section--soft" style="padding-top:0;background:#fff"><div class="container">
-  <div class="section-head reveal" style="margin-bottom:28px"><div><div class="eyebrow">Ещё услуги</div><h2 style="font-size:1.6rem">Другие виды работ</h2></div></div>
-  <div class="tags reveal">
-    <a class="tag" href="services.html#more">Мониторинг деформаций</a><a class="tag" href="services.html#more">Нивелирование</a>
-    <a class="tag" href="services.html#more">Статическое зондирование</a><a class="tag" href="services.html#more">Штамповые испытания</a>
-    <a class="tag" href="services.html#research">Гидрогеологические изыскания</a><a class="tag" href="services.html#more">ППГР</a>
-    <a class="tag" href="services.html#survey">Фасадная съёмка</a><a class="tag" href="services.html#more">Кадастровые работы</a>
-    <a class="tag" href="services.html#more">Спутниковые измерения GNSS</a><a class="tag" href="services.html#more">Обмерные работы</a>
-    <a class="tag" href="services.html#more">Геодезический контроль от заказчика</a>
-  </div>
-</div></section>
+%s
 
 %s
 ''' % (CONTOURS, ARROW, i('award'), i('shield'), i('target'),
-       ph('Геодезист с тахеометром на объекте', 'Рекомендуемый размер 1200×900', 'ph--dark'), i('clock'),
-       i('home'), i('building'), task_grid(tasks_home), task_grid(tasks_build),
-       dir_card('01', 'Частным клиентам', ['Топосъёмка участка', 'Вынос границ', 'Геология участка', 'Технический план'], 'services.html#private', 'Частный участок'),
-       dir_card('02', 'Съёмки и координаты', ['Топоплан для проекта', 'Съёмка коммуникаций', 'Лазерное сканирование', 'Пересчёт координат'], 'services.html#survey', 'Съёмка местности'),
-       dir_card('03', 'Геодезия для стройки', ['Создание ГРО', 'Разбивочные работы', 'Исполнительная съёмка', 'Сопровождение'], 'services.html#construction', 'Строительная площадка'),
-       dir_card('04', 'Инженерные изыскания', ['Геодезические', 'Геологические', 'Геотехнические', 'Гидрогеологические'], 'services.html#research', 'Буровая установка'),
-       ARROW, CONTOURS, steps(),
-       ph('Команда на объекте', 'Рекомендуемый размер 900×700', 'ph--tall'), ph('Оборудование', '600×800'),
+       photo('gnss-gory', 'Спутниковый приёмник на штативе на вершине, на фоне горного хребта', '4x3', lazy=False), i('clock'),
+       five(), task_grid(tasks_build),
+       CONTOURS, steps(),
+       photo('geodezist-punkt', 'Геодезист выполняет измерения на пункте триангуляции', '4x5', '60% 100%'), photo('gnss-hrebet', 'Спутниковый приёмник на штативе в горах', '3x4'),
        i('check'), i('check'), i('check'), ARROW, deliver(),
-       ph('Фото объекта: мост', '1200×750', 'ph--dark'), ph('Фото объекта: автодорога', '1200×750', 'ph--dark'),
-       ph('Фото: газопровод', '800×600', 'ph--dark'), ph('Фото: ЖК', '800×600', 'ph--dark'), ph('Фото: частный дом', '800×600', 'ph--dark'),
-       reviews_html, cta_section())
+       photo('truboprovod', 'Надземный трубопровод', '16x10', '50% 60%'), photo('tahometr-doroga', 'Тахеометр у автодороги в горной долине', '16x10', '50% 85%'),
+       photo('punkt-triangulyacii', 'Измерения на пункте триангуляции в горах', '4x3', '50% 62%'), photo('gnss-zima', 'Спутниковый приёмник на штативе в снегу', '4x3'), photo('gnss-pole', 'Спутниковый приёмник на пункте посреди поля', '4x3'),
+       reviews_html, geography(), cta_section())
 
-write('index.html', '%s — геодезическая компания в Москве и Московской области' % NAME,
-      'Инженерная геодезия, топосъёмка, вынос осей и границ, ГРО, исполнительная съёмка и инженерные изыскания в Москве и МО. Лицензия и допуск СРО.',
+write('index.html', '%s — геодезическое обеспечение строительства' % NAME,
+      'ГРО, геодезическое сопровождение строительства, мониторинг осадок, топографическая и аэрофотосъёмка, исполнительная документация для юридических лиц.',
       'index', home)
 
 # ====================== УСЛУГИ ======================
@@ -506,64 +489,47 @@ def svc(icon, title, text, result, price, unit):
 <div class="svc__result">%s<span>%s</span></div>
 <div class="svc__meta"><span class="svc__price">%s</span><a class="link-arrow" href="contacts.html#form">Заказать %s</a></div></article>''' % (i(icon), title, text, i('file'), result, ('Цена ' + unit if price.startswith('—') else 'от %s <small>%s</small>' % (price, unit)), ARROW)
 
-def group(gid, num, title, text, cards):
+def group(gid, num, title, text, cards, img):
     return '''<section class="svc-group" id="%s"><div class="container">
-  <div class="svc-group__head reveal"><div><div class="eyebrow">%s</div><h2>%s</h2></div><p>%s</p></div>
+  <div class="svc-group__head reveal"><div><div class="eyebrow">%s</div><h2>%s</h2><p>%s</p></div>%s</div>
   <div class="svc-grid">%s</div>
-</div></section>''' % (gid, num, title, text, ''.join(cards))
+</div></section>''' % (gid, num, title, text, img, ''.join(cards))
 
-services = page_hero('Услуги', 'Каталог услуг', 'Геодезические работы и инженерные изыскания',
-  'Выполняем геодезические работы любой сложности в Москве и Московской области. Выберите услугу или опишите задачу — подскажем, что нужно.',
+services = page_hero('Услуги', 'Каталог услуг', 'Геодезические работы для строительства',
+  'Пять направлений для генподрядчиков, застройщиков, заказчиков и проектных организаций. Работаем по договору с юридическими лицами.',
   '<div class="btn-row" style="margin-top:32px"><a class="btn btn--primary" href="contacts.html#form">Оставить заявку %s</a><a class="btn btn--ghost-light" href="prices.html">Цены</a></div>' % ARROW)
-services += '''<nav class="anchor-nav" aria-label="Разделы услуг"><div class="container"><ul>
-  <li><a href="#private">Частным клиентам</a></li><li><a href="#survey">Съёмки и координаты</a></li>
-  <li><a href="#construction">Геодезия для стройки</a></li><li><a href="#research">Инженерные изыскания</a></li>
-  <li><a href="#more">Другие работы</a></li><li><a href="#process">Как мы работаем</a></li></ul></div></nav>'''
-services += '<div>'
-services += group('private', '01 · Частным клиентам', 'Участок и дом', 'Всё, что нужно владельцу участка: от топосъёмки для проекта до техплана готового дома.', [
-  svc('map', 'Топосъёмка участка', 'Топографический план М 1:500 для проекта дома, подключения газа, воды и электричества.', 'Топоплан в DWG и PDF', '2 200 ₽', 'за сотку'),
-  svc('fence', 'Вынос границ участка', 'Восстановим границы по сведениям ЕГРН и закрепим поворотные точки межевыми знаками.', 'Акт выноса со схемой привязок', '4 000 ₽', 'за точку'),
-  svc('drill', 'Геология участка', 'Бурение скважин, отбор проб, лабораторные испытания грунтов для выбора фундамента.', 'Отчёт с рекомендациями', '11 000 ₽', 'за скважину'),
-  svc('home', 'Технический план', 'Техплан дома, бани или гаража для постановки на кадастровый учёт и регистрации права.', 'Техплан в формате XML', '— ₽', 'по запросу'),
-  svc('file', 'Ситуационный план', 'План расположения участка для заявки на технологическое подключение к сетям.', 'Ситуационный план', '15 ₽', 'за м²'),
-  svc('target', 'Вынос осей дома', 'Перенесём оси фундамента и дома с проекта на участок перед началом стройки.', 'Акт разбивки осей', '8 000 ₽', 'за ось'),
-])
-services += group('survey', '02 · Съёмки и координаты', 'Съёмки и координаты', 'Топографические, фасадные и подземные съёмки, 3D-сканирование и работа с системами координат.', [
-  svc('layers', 'Топоплан для проекта', 'Топосъёмка территорий любой площади: незастроенных, городских, промышленных, линейных объектов.', 'Топоплан М 1:500', '8 000 ₽', 'за га'),
-  svc('zap', 'Съёмка коммуникаций', 'Поиск и съёмка подземных сетей трассоискателем, согласование с эксплуатирующими организациями.', 'План сетей, согласования', '8 000 ₽', 'за согласование'),
-  svc('scan', 'Лазерное сканирование', 'Наземное 3D-сканирование зданий, помещений и фасадов. Облако точек и 3D-модель.', 'Облако точек, 3D-модель', '25 ₽', 'за м²'),
-  svc('building', 'Фасадная съёмка', 'Чертежи и развёртки фасадов, 2D- и 3D-модели для реконструкции и паспорта фасада.', '2D/3D-модель фасада', '25 ₽', 'за м²'),
-  svc('compass', 'Пересчёт координат', 'Перевод координат между системами: МСК-50, WGS-84, ПЗ-90.11, СК-42, местные системы.', 'Каталог координат', '500 ₽', 'за точку'),
-  svc('satellite', 'Спутниковые измерения GNSS', 'Определение координат и высот пунктов GNSS-приёмниками, постобработка измерений.', 'Каталог координат и высот', '3 500 ₽', 'за точку'),
-])
-services += group('construction', '03 · Геодезия для стройки', 'Геодезия для строительства', 'Прикладная геодезия на всех этапах — от разбивочной основы до сдачи объекта. Работаем по ППГР и требованиям технадзора.', [
-  svc('target', 'Создание ГРО', 'Закладка пунктов геодезической разбивочной основы по нормативам. Проверка ГРО, переданного заказчиком.', 'Отчёт, каталог, схема, акты', '20 000 ₽', 'за репер'),
-  svc('crosshair' if 'crosshair' in P else 'target', 'Разбивочные работы', 'Вынос в натуру осей, свай, колонн, пилонов, анкерных болтов и конструктивов по проекту.', 'Акт разбивки, исп. схема', '4 000 ₽', 'за точку'),
-  svc('ruler', 'Вынос осей здания', 'Вынос главных и основных осей здания, фундамента, котлована. Перенос осей на монтажный горизонт.', 'Акт выноса осей', '8 000 ₽', 'за ось'),
-  svc('file', 'Исполнительная съёмка', 'Контроль построенного по проекту: котлованы, фундаменты, сваи, сети, благоустройство.', 'Исполнительные схемы', '125 ₽', 'за м²'),
-  svc('users', 'Сопровождение строительства', 'Геодезист с оборудованием на объекте на весь срок стройки — посменно или вахтой.', 'Полный пакет исп. документации', '35 000 ₽', 'за смену'),
-  svc('activity', 'Мониторинг деформаций', 'Наблюдения за осадками, кренами и сдвигами зданий и сооружений по деформационным маркам.', 'Ведомости, итоговый отчёт', '800 ₽', 'за марку'),
-])
-services += group('research', '04 · Инженерные изыскания', 'Инженерные изыскания', 'Комплекс изысканий для проектирования и прохождения экспертизы. Состав работ — по техническому заданию.', [
-  svc('map', 'Геодезические изыскания', 'Инженерно-геодезические изыскания с созданием топоплана и техническим отчётом для экспертизы.', 'Технический отчёт', '8 000 ₽', 'за га'),
-  svc('layers', 'Геоподоснова', 'Топографическая основа М 1:500 с согласованием подземных коммуникаций.', 'Геоподоснова', '8 000 ₽', 'за га'),
-  svc('drill', 'Геологические изыскания', 'Бурение, полевые и лабораторные исследования грунтов, отчёт для проекта и экспертизы.', 'Технический отчёт', '2 000 ₽', 'за п.м.'),
-  svc('mountain', 'Геотехнические изыскания', 'Инженерно-геотехнические изыскания и геотехнический мониторинг для сложных объектов.', 'Отчёт, мониторинг', '—', 'договорная'),
-  svc('activity', 'Гидрогеологические изыскания', 'Изучение подземных вод и их влияния на строительство и эксплуатацию объекта.', 'Технический отчёт', '1 800 ₽', 'за п.м.'),
-  svc('grid', 'Испытания грунтов', 'Статическое зондирование и штамповые испытания для расчёта оснований и свай.', 'Протоколы испытаний', '8 000 ₽', 'за точку'),
-])
-services += '''<section class="svc-group" id="more"><div class="container">
-  <div class="svc-group__head reveal"><div><div class="eyebrow">05 · Другие работы</div><h2>Ещё услуги</h2></div><p>Специализированные виды работ, которые часто нужны вместе с основными.</p></div>
-  <div class="svc-grid">%s</div>
-</div></section>''' % ''.join([
-  svc('ruler', 'Нивелирование', 'Нивелировка полов и перекрытий, проверка уклонов, передача отметок, нивелирование подкрановых путей.', 'Схема отметок', '40 ₽', 'за м²'),
-  svc('file', 'ППГР', 'Проект производства геодезических работ — порядок работ геодезиста для исполнителей СМР.', 'Проект ППГР', '—', 'по ТЗ'),
-  svc('shield', 'Контроль от заказчика', 'Независимый геодезический контроль подрядчика от лица заказчика или технадзора.', 'Отчёты о проверках', '—', 'договорная'),
-  svc('grid', 'Обмерные работы', 'Обмеры помещений, зданий и фасадов тахеометром для проектирования и реконструкции.', 'Обмерные чертежи', '25 ₽', 'за м²'),
-  svc('map', 'Кадастровые работы', 'Межевание, техпланы, схемы расположения участков — совместно с кадастровыми инженерами.', 'Межевой / технический план', '—', 'по запросу'),
-  svc('satellite', 'Постобработка GPS', 'Обработка спутниковых измерений от базовых станций и пунктов ГГС.', 'Каталог координат', '3 500 ₽', 'за точку'),
-])
-services += '</div>'
+services += '<nav class="anchor-nav" aria-label="Разделы услуг"><div class="container"><ul>%s<li><a href="#process">Этапы</a></li></ul></div></nav>' % ''.join('<li><a href="#%s">%s</a></li>' % (d[0], d[2]) for d in DIRS)
+
+SVC_IMG = {
+ 'gro': photo('punkt-gnss', 'Спутниковые измерения на геодезическом пункте', '16x9', '50% 75%'),
+ 'support': photo('geodezist-tahometr', 'Геодезист с тахеометром', '16x9', '50% 62%'),
+ 'monitoring': photo('tahometr-gory', 'Тахеометр на штативе', '16x9', '50% 58%'),
+ 'survey': photo('gnss-tundra', 'Спутниковый приёмник на пункте съёмочной сети', '16x9', '50% 60%'),
+ 'asbuilt': photo('truboprovod', 'Надземный трубопровод', '16x9', '50% 70%'),
+}
+SVC = {
+ 'gro': ('Опорная сеть, от которой строится весь объект. Создаём разбивочную основу, проверяем переданную заказчиком и следим за сохранностью пунктов.', [
+  svc('target', 'Создание ГРО', 'Проектирование сети, закладка пунктов и определение их координат и высот для зданий, дорог и мостов.', 'Отчёт, каталог, схема, акты', '20 000 ₽', 'за репер'),
+  svc('check-circle', 'Приёмка ГРО от заказчика', 'Контрольные измерения переданных пунктов до начала работ: выявим расхождения раньше, чем они попадут в конструкции.', 'Акт, ведомость измерений', '—', 'по запросу'),
+  svc('clock', 'Освидетельствование пунктов', 'Периодическая проверка положения и сохранности пунктов, восстановление утраченных.', 'Акт освидетельствования', '15 000 ₽', 'за пункт')]),
+ 'support': ('Берём на себя геодезию на весь срок строительства или на отдельный этап. Работаем по ППГР и требованиям технадзора.', [
+  svc('users', 'Геодезист на объекте', 'Инженер с поверенным оборудованием на площадке: по графику 5/2, посменно или вахтой.', 'Полный пакет документации', '35 000 ₽', 'за смену'),
+  svc('ruler', 'Разбивочные работы', 'Вынос осей, свай, колонн, пилонов, анкерных болтов и сетей. Перенос осей на монтажный горизонт.', 'Акт разбивки, схема', '4 000 ₽', 'за точку'),
+  svc('shield', 'Контроль от заказчика', 'Независимый геодезический контроль подрядчика от лица заказчика или технадзора.', 'Отчёты о проверках', '—', 'договорная')]),
+ 'monitoring': ('Наблюдаем за осадками, кренами и сдвигами зданий и сооружений во время строительства и эксплуатации.', [
+  svc('activity', 'Наблюдение за осадками', 'Высокоточное нивелирование деформационных марок циклами по согласованной программе.', 'Ведомости, графики осадок', '800 ₽', 'за марку'),
+  svc('building', 'Измерение кренов', 'Определение крена зданий, труб, мачт и башен с оценкой изменений между циклами.', 'Схема кренов, отчёт', '45 000 ₽', 'за цикл'),
+  svc('layers', 'Мониторинг окружающей застройки', 'Контроль зданий в зоне влияния котлована: закладка марок, циклы измерений, оповещение о превышениях.', 'Отчёт по каждому циклу', '—', 'по программе')]),
+ 'survey': ('Топографическая основа для проектирования и съёмка больших территорий с беспилотника.', [
+  svc('map', 'Топографическая съёмка', 'Застроенные, промышленные и незастроенные территории, линейные объекты. Подземные сети — с согласованием.', 'Топоплан М 1:500, DWG и PDF', '8 000 ₽', 'за га'),
+  svc('drone', 'Аэрофотосъёмка с БПЛА', 'Съёмка площадок, карьеров и трасс с привязкой к опорным точкам. Разрешения на полёты оформляем.', 'Ортофотоплан, облако точек', '—', 'по запросу'),
+  svc('grid', 'Модель рельефа и объёмы', 'Цифровая модель рельефа и подсчёт объёмов земляных работ, насыпей и складов материалов.', 'ЦМР, ведомость объёмов', '—', 'по запросу')]),
+ 'asbuilt': ('Фиксируем фактическое положение конструкций и сетей и готовим документы для сдачи работ.', [
+  svc('ruler', 'Исполнительная съёмка', 'Котлованы, сваи, фундаменты, каркас, благоустройство: сравниваем построенное с проектом.', 'Схемы с отклонениями', '125 ₽', 'за м²'),
+  svc('zap', 'Съёмка инженерных сетей', 'Контрольно-исполнительная съёмка газопроводов, кабельных линий, водопровода и канализации.', 'Исполнительный чертёж', '130 ₽', 'за м'),
+  svc('file', 'Комплект документации', 'Собираем исполнительные схемы и акты в комплект для технадзора, заказчика и ввода в эксплуатацию.', 'Комплект на бумаге и в PDF', '—', 'по объёму')]),
+}
+services += '<div>' + ''.join(group(d[0], '%02d' % (n + 1), d[1], SVC[d[0]][0], SVC[d[0]][1], SVC_IMG[d[0]]) for n, d in enumerate(DIRS)) + '</div>'
 services += '''<section class="section section--soft" id="process"><div class="container">
   <div class="section-head reveal"><div><div class="eyebrow">Порядок работы</div><h2>Как мы работаем</h2></div><p>Для разовой задачи можно вызвать геодезиста на день. Если стройка идёт месяцами — выгоднее сопровождение с фиксированной ставкой.</p></div>
   %s
@@ -573,8 +539,8 @@ services += '''<section class="section section--soft" id="process"><div class="c
   %s
 </div></section>
 %s''' % (steps(light=True), deliver(), cta_section('Не нашли свою задачу?', 'Опишите её — инженер подскажет нужный состав работ и назовёт стоимость. Лишнего не предложим.', 'f2'))
-write('services.html', 'Услуги — геодезические работы и изыскания | %s' % NAME,
-      'Каталог геодезических услуг: топосъёмка, вынос границ и осей, ГРО, исполнительная съёмка, сопровождение строительства, инженерные изыскания.',
+write('services.html', 'Услуги — геодезия для строительства | %s' % NAME,
+      'Создание ГРО, геодезическое сопровождение строительства, мониторинг осадок, топографическая и аэрофотосъёмка, исполнительная документация.',
       'services', services)
 
 # ====================== ЦЕНЫ ======================
@@ -585,30 +551,6 @@ def ptable(bid, title, rows, note=''):
 <div class="table-wrap"><table class="price-table"><thead><tr><th>Вид работ</th><th>Ед.</th><th>Цена</th></tr></thead><tbody>%s</tbody></table></div>%s</section>''' % (bid, title, i('calc'), tr, n)
 
 blocks = [
- ('p-topo', 'Топографическая съёмка', [
-   ('Земельный участок физического лица, М 1:500', 'сотка', 'от 2 200 ₽'),
-   ('Незастроенная территория', 'га', 'от 8 000 ₽'),
-   ('Застроенная территория (город, посёлок)', 'га', 'от 32 000 ₽'),
-   ('Промышленная территория', 'га', 'от 52 000 ₽'),
-   ('Линейный объект (дорога, мост, ЛЭП)', 'км', 'от 12 000 ₽')], ''),
- ('p-razb', 'Разбивочные работы и вынос осей', [
-   ('Разбивка точек по плановым координатам', 'точка', 'от 4 000 ₽'),
-   ('Разбивка точек по плановым и высотным координатам', 'точка', 'от 6 000 ₽'),
-   ('Вынос границ земельного участка', 'точка', 'от 4 000 ₽'),
-   ('Вынос главных осей здания', 'ось', 'от 12 000 ₽'),
-   ('Вынос осей фундамента, котлована', 'ось', 'от 8 000 ₽'),
-   ('Перенос осей на монтажный горизонт', 'ось', 'от 4 000 ₽'),
-   ('Разбивка свайного поля', 'свая', 'от 180 ₽'),
-   ('Разбивка колонн, пилонов, перекрытий', 'точка', 'от 200 ₽'),
-   ('Вынос красных линий, коммуникаций', 'точка', 'от 4 500 ₽'),
-   ('Акт разбивки с печатью организации', 'акт', 'от 2 500 ₽')], ''),
- ('p-smr', 'Сопровождение строительства', [
-   ('Геодезист с комплектом оборудования, полевой день', 'день', 'от 35 000 ₽'),
-   ('Камеральный день (обработка, чертежи)', 'день', 'от 25 000 ₽'),
-   ('Геодезист с оборудованием, 5/2 по 8 часов', 'месяц', 'от 340 000 ₽'),
-   ('Геодезист с оборудованием, вахта', 'месяц', 'от 560 000 ₽'),
-   ('Геодезист и техник с оборудованием, 5/2', 'месяц', 'от 480 000 ₽'),
-   ('Геодезический контроль от заказчика', 'месяц', 'договорная')], 'Транспортные расходы рассчитываются отдельно.'),
  ('p-gro', 'Создание ГРО и закладка пунктов', [
    ('ГРО для строительства зданий в городской черте', 'репер', 'от 20 000 ₽'),
    ('ГРО за городской чертой', 'репер', 'от 35 000 ₽'),
@@ -616,7 +558,38 @@ blocks = [
    ('Мостовое ГРО, пункт принудительного центрирования', 'пункт', 'от 55 000 ₽'),
    ('Съёмочное обоснование (не менее 6 точек)', 'точка', 'от 12 000 ₽'),
    ('Сезонное освидетельствование пунктов ГРО', 'пункт', 'от 15 000 ₽')], ''),
- ('p-isp', 'Исполнительные съёмки', [
+ ('p-smr', 'Сопровождение строительства', [
+   ('Геодезист с комплектом оборудования, полевой день', 'день', 'от 35 000 ₽'),
+   ('Камеральный день (обработка, чертежи)', 'день', 'от 25 000 ₽'),
+   ('Геодезист с оборудованием, 5/2 по 8 часов', 'месяц', 'от 340 000 ₽'),
+   ('Геодезист с оборудованием, вахта', 'месяц', 'от 560 000 ₽'),
+   ('Геодезист и техник с оборудованием, 5/2', 'месяц', 'от 480 000 ₽'),
+   ('Геодезический контроль от заказчика', 'месяц', 'договорная')], 'Транспортные расходы рассчитываются отдельно.'),
+ ('p-razb', 'Разбивочные работы и вынос осей', [
+   ('Разбивка точек по плановым координатам', 'точка', 'от 4 000 ₽'),
+   ('Разбивка точек по плановым и высотным координатам', 'точка', 'от 6 000 ₽'),
+   ('Вынос главных осей здания', 'ось', 'от 12 000 ₽'),
+   ('Вынос осей фундамента, котлована', 'ось', 'от 8 000 ₽'),
+   ('Перенос осей на монтажный горизонт', 'ось', 'от 4 000 ₽'),
+   ('Разбивка свайного поля', 'свая', 'от 180 ₽'),
+   ('Разбивка колонн, пилонов, перекрытий', 'точка', 'от 200 ₽'),
+   ('Вынос красных линий, коммуникаций', 'точка', 'от 4 500 ₽'),
+   ('Акт разбивки с печатью организации', 'акт', 'от 2 500 ₽')], ''),
+ ('p-def', 'Мониторинг осадок и нивелирование', [
+   ('Наблюдение за деформациями зданий', 'марка', 'от 800 ₽'),
+   ('Закладка деформационных марок в бетон / кирпич', 'шт.', 'от 2 500 ₽'),
+   ('Определение крена труб, мачт, башен (4 пояса)', 'цикл', 'от 45 000 ₽'),
+   ('Нивелировка пола, перекрытий', 'м²', 'от 40 ₽'),
+   ('Передача отметки на дно котлована', 'точка', 'от 2 000 ₽'),
+   ('Нивелирование подкрановых путей', 'м', 'от 900 ₽')], ''),
+ ('p-topo', 'Топографическая и аэрофотосъёмка', [
+   ('Незастроенная территория', 'га', 'от 8 000 ₽'),
+   ('Застроенная территория (город, посёлок)', 'га', 'от 32 000 ₽'),
+   ('Промышленная территория', 'га', 'от 52 000 ₽'),
+   ('Линейный объект (дорога, мост, ЛЭП)', 'км', 'от 12 000 ₽'),
+   ('Аэрофотосъёмка с БПЛА, ортофотоплан', 'га', 'по запросу'),
+   ('Цифровая модель рельефа, подсчёт объёмов', 'объект', 'по запросу')], ''),
+ ('p-isp', 'Исполнительная документация', [
    ('Котлован с расчётом объёмов земляных работ', 'м²', 'от 180 ₽'),
    ('Фундаменты', 'м²', 'от 125 ₽'),
    ('Свайное поле', 'свая', 'от 140 ₽'),
@@ -624,54 +597,25 @@ blocks = [
    ('Контрольно-исполнительная съёмка газопровода', 'м', 'от 140 ₽'),
    ('Кабельные линии', 'м', 'от 130 ₽'),
    ('Благоустройство', 'м²', 'от 128 ₽')], ''),
- ('p-def', 'Мониторинг деформаций и нивелирование', [
-   ('Наблюдение за деформациями зданий', 'марка', 'от 800 ₽'),
-   ('Закладка деформационных марок в бетон / кирпич', 'шт.', 'от 2 500 ₽'),
-   ('Определение крена труб, мачт, башен (4 пояса)', 'цикл', 'от 45 000 ₽'),
-   ('Нивелировка пола, перекрытий', 'м²', 'от 40 ₽'),
-   ('Передача отметки на дно котлована', 'точка', 'от 2 000 ₽'),
-   ('Нивелирование подкрановых путей', 'м', 'от 900 ₽')], ''),
- ('p-scan', 'Лазерное сканирование, фасады, обмеры', [
-   ('Наземное сканирование фасадов и интерьеров', 'м²', 'от 56 ₽'),
-   ('Сканирование фасадов (облако точек)', 'м²', 'от 25 ₽'),
-   ('2D-модель фасадов', 'м²', 'от 45 ₽'),
-   ('3D-модель фасадов', 'м²', 'от 56 ₽'),
-   ('Обмеры помещений и зданий', 'м²', 'от 25 ₽')], 'Минимальный объём лазерного сканирования — 60 м², фасадной съёмки — 1000 м².'),
- ('p-gnss', 'GNSS-измерения и пересчёт координат', [
-   ('Координаты границ участка (от 4 точек)', 'точка', 'от 5 000 ₽'),
-   ('Координаты и высоты пунктов ГРО (от 4 пунктов)', 'пункт', 'от 8 500 ₽'),
-   ('Разбивка в RTK-режиме (от 20 точек)', 'точка', 'от 1 000 ₽'),
-   ('Постобработка GPS/GNSS-измерений', 'точка', 'от 3 500 ₽'),
-   ('Пересчёт WGS-84 ↔ МСК-50', 'точка', 'от 500 ₽'),
-   ('Пересчёт для Росавиации / Роснедр', 'точка', 'от 2 000 ₽')], ''),
- ('p-izy', 'Инженерные изыскания', [
-   ('Геология участка под частный дом (бурение, лаборатория, отчёт)', 'скважина', 'от 11 000 ₽'),
-   ('Инженерно-геологические изыскания для проекта', 'п.м.', 'от 2 000 ₽'),
-   ('Статическое зондирование грунтов', 'точка', 'от 8 000 ₽'),
-   ('Штамповые испытания грунтов', 'испытание', 'от 20 000 ₽'),
-   ('Лабораторные испытания грунтов', 'образец', 'от 2 500 ₽'),
-   ('Гидрогеологические изыскания', 'п.м.', 'от 1 800 ₽'),
-   ('Согласование коммуникаций с балансодержателем', 'организация', 'от 8 000 ₽'),
-   ('Геотехнические изыскания и мониторинг', 'объект', 'договорная')], 'Госпошлины за согласования оплачиваются заказчиком.'),
 ]
 side = ''.join('<li><a href="#%s">%s</a></li>' % (b[0], b[1]) for b in blocks)
 tables = ''.join(ptable(*b) for b in blocks)
 
 faq_data = [
- ('Сколько стоит геодезия?', 'Топосъёмка участка — от 2 200 ₽ за сотку, геодезист с оборудованием на объекте — от 35 000 ₽ за полевой день, нивелирование площадки — от 40 ₽ за м². Итог зависит от вида работ и объёма: чем больше площадь или число точек, тем дешевле единица. Точную сумму считаем по кадастровому номеру или проекту.'),
+ ('Сколько стоит геодезия?', 'Топографическая съёмка незастроенной территории — от 8 000 ₽ за га, геодезист с оборудованием на объекте — от 35 000 ₽ за полевой день, нивелирование площадки — от 40 ₽ за м². Итог зависит от вида работ и объёма: чем больше площадь или число точек, тем дешевле единица. Точную сумму считаем по ТЗ или проекту.'),
  ('Где действуют эти цены?', 'В Москве и Московской области. Выезд рассчитывается отдельно и зависит от расстояния. В другие регионы выезжаем по согласованию.'),
  ('Применяете ли вы справочник базовых цен (СБЦ)?', 'Цены на сайте рассчитаны ресурсным методом. По запросу подготовим смету по СБЦ с актуальными коэффициентами — это отдельная услуга.'),
  ('Влияет ли объём работ на стоимость?', 'Да. Чем больше площадь съёмки или количество точек, тем ниже цена за единицу. Для крупных объектов и долгосрочного сопровождения действуют индивидуальные условия.'),
- ('Почему цены у разных компаний отличаются в разы?', 'Главное — квалификация геодезиста и качество оборудования. Для частного дома можно выбрать недорогого исполнителя, но на мостах, дорогах и многоэтажных зданиях ошибка выноса осей обходится переделкой конструкций. Выбирайте подрядчика по опыту на объектах той же категории, а не по самой низкой цене.'),
+ ('Почему цены у разных компаний отличаются в разы?', 'Главное — квалификация геодезиста и качество оборудования. На мостах, дорогах и многоэтажных зданиях ошибка выноса осей обходится переделкой конструкций. Выбирайте подрядчика по опыту на объектах той же категории, а не по самой низкой цене.'),
  ('Как быстро вы можете приехать?', 'Обычно — на следующий рабочий день после согласования заявки. Срочный выезд возможен по договорённости.'),
 ]
 faq = '<div class="faq">' + ''.join('<details class="reveal"><summary>%s%s</summary><div><p>%s</p></div></details>' % (q, i('plus'), a) for q, a in faq_data) + '</div>'
 
-prices = page_hero('Цены', 'Прайс-лист', 'Цены на геодезические работы и изыскания',
+prices = page_hero('Цены', 'Прайс-лист', 'Цены на геодезические работы',
   'Базовые расценки на основные виды работ в Москве и Московской области. Точную стоимость рассчитаем по вашему объекту — бесплатно.',
   '<div class="btn-row" style="margin-top:32px"><a class="btn btn--primary" href="contacts.html#form">Получить точный расчёт %s</a><a class="btn btn--ghost-light" href="#" title="Добавьте ссылку на файл прайса">%s Скачать прайс (XLSX)</a></div>' % (ARROW, i('download', 'ico')))
 prices += '''<section class="section"><div class="container">
-<div class="notice">%s<p><strong>Цены указаны «от» и не являются публичной офертой.</strong> Итоговая стоимость зависит от объекта, объёма, удалённости и срочности. Транспортные расходы рассчитываются отдельно. Точную смету составим по ТЗ, проекту или кадастровому номеру.</p></div>
+<div class="notice">%s<p><strong>Цены указаны «от» и не являются публичной офертой.</strong> Итоговая стоимость зависит от объекта, объёма, удалённости и срочности. Транспортные расходы рассчитываются отдельно. Точную смету составим по ТЗ или проекту.</p></div>
 <div class="price-layout">
   <aside class="price-side" aria-label="Разделы прайса"><div class="price-side__title">Разделы</div><ul>%s</ul></aside>
   <div>%s</div>
@@ -680,9 +624,9 @@ prices += '''<section class="section"><div class="container">
   <div class="section-head section-head--center reveal"><div class="eyebrow">Вопросы и ответы</div><h2>Частые вопросы о стоимости</h2></div>
   %s
 </div></section>
-%s''' % (i('info'), side, tables, faq, cta_section('Рассчитаем стоимость под ваш объект', 'Пришлите кадастровый номер, проект или ТЗ — назовём точную цену и сроки в течение рабочего дня.', 'f3'))
-write('prices.html', 'Цены на геодезические работы и изыскания | %s' % NAME,
-      'Прайс-лист на геодезические работы в Москве и МО: топосъёмка, разбивка осей, ГРО, исполнительная съёмка, сопровождение, изыскания.',
+%s''' % (i('info'), side, tables, faq, cta_section('Рассчитаем стоимость под ваш объект', 'Пришлите проект или ТЗ — назовём точную цену и сроки в течение рабочего дня.', 'f3'))
+write('prices.html', 'Цены на геодезические работы | %s' % NAME,
+      'Прайс-лист: создание ГРО, сопровождение строительства, мониторинг осадок, топографическая и аэрофотосъёмка, исполнительная документация.',
       'prices', prices)
 
 # ====================== О КОМПАНИИ ======================
@@ -693,7 +637,7 @@ about += '''<section class="section"><div class="container"><div class="split">
     <div class="eyebrow">Кто мы</div>
     <h2>Геодезия, которой можно доверить сложный объект</h2>
     <p>%s — инженерно-геодезическая компания из Москвы. Основатель и руководитель — инженер-геодезист по образованию: учился, проходил практику и много лет работал в поле. Этот опыт помогает нам подбирать в команду опытных геодезистов и держать высокую планку качества.</p>
-    <p>Основная работа — объекты сложных категорий: мосты, автодороги, железные дороги, газопроводы, аэропорты. Мы любим их за техническую сложность и требования к миллиметровой точности. При этом с удовольствием берёмся и за обычный участок под дом.</p>
+    <p>Основная работа — объекты сложных категорий: мосты, автодороги, железные дороги, газопроводы, аэропорты. Мы любим их за техническую сложность и требования к миллиметровой точности. Работаем с юридическими лицами: генподрядчиками, застройщиками и проектными организациями.</p>
     <div class="quote-box">«Не скрываем стоимость услуг, не торгуемся и не предлагаем лишнего — только то, что действительно нужно для задачи».</div>
     <p style="color:var(--muted)">— %s, генеральный директор</p>
   </div>
@@ -746,7 +690,7 @@ about += '''<section class="section"><div class="container"><div class="split">
     <div class="member reveal">%s<h3>Имя Фамилия</h3><p>Генеральный директор, инженер-геодезист</p></div>
     <div class="member reveal">%s<h3>Имя Фамилия</h3><p>Главный инженер</p></div>
     <div class="member reveal">%s<h3>Имя Фамилия</h3><p>Ведущий геодезист</p></div>
-    <div class="member reveal">%s<h3>Имя Фамилия</h3><p>Инженер-геолог</p></div>
+    <div class="member reveal">%s<h3>Имя Фамилия</h3><p>Специалист по мониторингу</p></div>
   </div>
 </div></section>
 
@@ -756,7 +700,7 @@ about += '''<section class="section"><div class="container"><div class="split">
     <div class="equip__item reveal"><h3>Электронные тахеометры</h3><p>Разбивочные работы, топографическая и исполнительная съёмка.</p></div>
     <div class="equip__item reveal"><h3>GNSS-приёмники</h3><p>Спутниковые измерения в режимах RTK и статика.</p></div>
     <div class="equip__item reveal"><h3>Цифровые нивелиры</h3><p>Высокоточное нивелирование и мониторинг осадок.</p></div>
-    <div class="equip__item reveal"><h3>3D-лазерный сканер</h3><p>Обмеры, фасады, BIM-модели существующих зданий.</p></div>
+    <div class="equip__item reveal"><h3>3D-лазерный сканер</h3><p>Исполнительная съёмка сложных конструкций.</p></div>
   </div>
 </div></section>
 
@@ -765,13 +709,13 @@ about += '''<section class="section"><div class="container"><div class="split">
   <div class="btn-row"><a class="btn btn--primary" href="mailto:%s">Отправить резюме %s</a></div></div>
   <div class="split__media reveal">%s</div>
 </div></div></section>
-%s''' % (NAME, T('Имя Фамилия'), ph('Фото руководителя / офиса', '900×1100', 'ph--tall'),
+%s''' % (NAME, T('Имя Фамилия'), photo('gnss-marker', 'Спутниковый приёмник над геодезическим пунктом', '4x5'),
          i('tool'), i('target'), i('award'), CONTOURS,
          ph('Скан лицензии', '600×800', 'ph--doc', 'file'), ph('Скан выписки СРО', '600×800', 'ph--doc', 'file'),
          ph('Скан сертификата', '600×800', 'ph--doc', 'file'), ph('Скан свидетельства', '600×800', 'ph--doc', 'file'),
          ph('Фото сотрудника', '800×1000', '', 'user'), ph('Фото сотрудника', '800×1000', '', 'user'),
          ph('Фото сотрудника', '800×1000', '', 'user'), ph('Фото сотрудника', '800×1000', '', 'user'),
-         EMAIL, ARROW, ph('Команда в поле', '1200×675', 'ph--wide'),
+         EMAIL, ARROW, photo('geodezist-gory', 'Сотрудник на объекте в горах зимой', '16x9', '50% 70%'),
          cta_section('Требуется консультация?', 'Задайте вопрос практикующему инженеру. Подскажем решение, состав работ и ориентировочную стоимость — бесплатно.', 'f4'))
 write('about.html', 'О компании | %s' % NAME,
       'Инженерно-геодезическая компания в Москве: опыт, лицензия на геодезические работы, допуск СРО, команда и оборудование.',
@@ -798,7 +742,7 @@ contacts += '''<section class="section"><div class="container">
   <div class="reveal">
     <div class="eyebrow">Реквизиты</div>
     <h2>Реквизиты компании</h2>
-    <p class="lead">Работаем по договору с физическими и юридическими лицами. Оплата по безналичному расчёту, закрывающие документы — в полном объёме.</p>
+    <p class="lead">Работаем по договору с юридическими лицами. Оплата по безналичному расчёту, закрывающие документы — в полном объёме.</p>
     <a class="btn btn--outline" href="#">%s Скачать реквизиты (PDF)</a>
   </div>
   <div class="reveal"><table class="req-table">
@@ -815,7 +759,7 @@ contacts += '''<section class="section"><div class="container">
 </div></div></section>
 
 <section class="section"><div class="container">
-  <div class="section-head section-head--center reveal"><div class="eyebrow">Как добраться</div><h2>Выезжаем по всей Москве и области</h2><p>Геодезист приезжает на объект — в офис приходить не нужно. Документы отправим по почте или курьером, оригиналы — по договорённости.</p></div>
+  <div class="section-head section-head--center reveal"><div class="eyebrow">Как добраться</div><h2>Выезжаем на объекты заказчика</h2><p>Геодезист приезжает на объект — в офис приходить не нужно. Документы отправим по почте или курьером, оригиналы — по договорённости.</p></div>
   %s
 </div></section>''' % (i('phone'), PHONE_HREF, PHONE, HOURS, i('mail'), EMAIL, EMAIL, i('chat'), i('pin'), T('Адрес офиса'),
          ph('Место для карты', 'Яндекс.Карты / Google Maps', 'ph--map', 'map'),
@@ -842,7 +786,7 @@ privacy += '''<section class="section"><div class="container"><article class="le
 <ul>
   <li>имя;</li>
   <li>номер телефона;</li>
-  <li>сведения, которые пользователь сам указал в комментарии к заявке (адрес объекта, кадастровый номер и т. п.);</li>
+  <li>сведения, которые пользователь сам указал в комментарии к заявке (адрес объекта, стадия работ и т. п.);</li>
   <li>технические данные: IP-адрес, сведения о браузере, файлы cookie — в объёме, необходимом для работы Сайта и сервисов веб-аналитики.</li>
 </ul>
 <p>Оператор не обрабатывает специальные категории персональных данных и биометрические данные.</p>
