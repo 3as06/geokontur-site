@@ -25,6 +25,7 @@
   </div>
 </div></div>
 <header class="header"><div class="container">
+  <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
   <a class="logo" href="index.html" aria-label="ГЕОКОНТУР — на главную">
   <svg class="logo__mark" viewBox="0 0 40 40" aria-hidden="true">
     <rect width="40" height="40" rx="4" fill="#0B1A2B"/>
@@ -34,18 +35,12 @@
   </svg>
   <span class="logo__text"><span class="logo__name">ГЕОКОНТУР</span><span class="logo__sub">Инженерная геодезия</span></span>
 </a>
-  <nav class="nav" aria-label="Основное меню">
+  <nav class="nav" id="menu" aria-label="Основное меню">
     <ul class="nav__list">
       <li class="nav__item"><a class="nav__link" href="index.html">Главная</a></li>
       <li class="nav__item nav__item--drop">
         <button class="nav__link" type="button" aria-expanded="false">Услуги <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-        
-<div class="mega" role="region" aria-label="Каталог услуг"><div><a class="mega__title" href="services.html#gro">ГРО</a><ul><li><a href="services.html#gro">Создание ГРО</a></li><li><a href="services.html#gro">Закладка пунктов</a></li><li><a href="services.html#gro">Приёмка ГРО от заказчика</a></li><li><a href="services.html#gro">Освидетельствование пунктов</a></li></ul></div><div><a class="mega__title" href="services.html#support">Сопровождение строительства</a><ul><li><a href="services.html#support">Геодезист на объекте</a></li><li><a href="services.html#support">Разбивочные работы</a></li><li><a href="services.html#support">Вынос осей</a></li><li><a href="services.html#support">Контроль от заказчика</a></li></ul></div><div><a class="mega__title" href="services.html#monitoring">Мониторинг осадок</a><ul><li><a href="services.html#monitoring">Наблюдение за осадками</a></li><li><a href="services.html#monitoring">Измерение кренов</a></li><li><a href="services.html#monitoring">Закладка марок</a></li><li><a href="services.html#monitoring">Окружающая застройка</a></li></ul></div><div><a class="mega__title" href="services.html#survey">Топографическая и аэрофотосъёмка</a><ul><li><a href="services.html#survey">Топоплан М 1:500</a></li><li><a href="services.html#survey">Аэрофотосъёмка с БПЛА</a></li><li><a href="services.html#survey">Ортофотоплан</a></li><li><a href="services.html#survey">Подсчёт объёмов</a></li></ul></div><div><a class="mega__title" href="services.html#asbuilt">Исполнительная документация</a><ul><li><a href="services.html#asbuilt">Исполнительные схемы</a></li><li><a href="services.html#asbuilt">Съёмка сетей</a></li><li><a href="services.html#asbuilt">Акты разбивки</a></li><li><a href="services.html#asbuilt">Комплект для сдачи</a></li></ul></div>
-  <div class="mega__foot">
-    <a class="link-arrow" href="services.html">Все услуги <svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
-    <a class="link-arrow" href="prices.html">Цены на работы <svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
-  </div>
-</div>
+        <ul class="sub"><li><a href="services.html#gro">Геодезическая разбивочная основа (ГРО)</a></li><li><a href="services.html#support">Сопровождение строительства</a></li><li><a href="services.html#monitoring">Мониторинг осадок</a></li><li><a href="services.html#survey">Топографическая и аэрофотосъёмка</a></li><li><a href="services.html#asbuilt">Исполнительная документация</a></li><li><a class="sub__all" href="services.html">Все услуги</a></li></ul>
       </li>
       <li class="nav__item"><a class="nav__link" href="prices.html">Цены</a></li>
       <li class="nav__item"><a class="nav__link" href="about.html" aria-current="page">О компании</a></li>
@@ -59,7 +54,6 @@
   <div class="header__actions">
     <div class="header__phone"><a href="tel:+70000000000">+7 (000) 000-00-00</a><span>Пн–Пт 9:00–18:00</span></div>
     <a class="btn btn--primary btn--sm" href="contacts.html#form">Оставить заявку</a>
-    <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </div>
 </div></header>
 <main id="main">

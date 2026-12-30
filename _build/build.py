@@ -86,15 +86,9 @@ DIRS = [
  ('asbuilt', 'Исполнительная документация', 'Исполнительная документация', ['Исполнительные схемы', 'Съёмка сетей', 'Акты разбивки', 'Комплект для сдачи']),
 ]
 
-MEGA = '''
-<div class="mega" role="region" aria-label="Каталог услуг">%s
-  <div class="mega__foot">
-    <a class="link-arrow" href="services.html">Все услуги %s</a>
-    <a class="link-arrow" href="prices.html">Цены на работы %s</a>
-  </div>
-</div>''' % (''.join('<div><a class="mega__title" href="services.html#%s">%s</a><ul>%s</ul></div>' % (
-    d[0], d[2], ''.join('<li><a href="services.html#%s">%s</a></li>' % (d[0], x) for x in d[3])) for d in DIRS),
-  i('arrow', ''), i('arrow', ''))
+# Список услуг, выпадающий вправо от пункта «Услуги» в меню под кнопкой с тремя линиями
+SUBMENU = '<ul class="sub">%s<li><a class="sub__all" href="services.html">Все услуги</a></li></ul>' % ''.join(
+    '<li><a href="services.html#%s">%s</a></li>' % (d[0], d[1]) for d in DIRS)
 
 def header(active):
     def cur(p): return ' aria-current="page"' if p == active else ''
@@ -110,8 +104,9 @@ def header(active):
   </div>
 </div></div>
 <header class="header"><div class="container">
+  <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
   %s
-  <nav class="nav" aria-label="Основное меню">
+  <nav class="nav" id="menu" aria-label="Основное меню">
     <ul class="nav__list">
       <li class="nav__item"><a class="nav__link" href="index.html"%s>Главная</a></li>
       <li class="nav__item nav__item--drop">
@@ -130,13 +125,12 @@ def header(active):
   <div class="header__actions">
     <div class="header__phone"><a href="%s">%s</a><span>%s</span></div>
     <a class="btn btn--primary btn--sm" href="contacts.html#form">Оставить заявку</a>
-    <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false">%s</button>
   </div>
 </div></header>
 ''' % (i('pin'), i('clock'), HOURS, EMAIL, i('mail'), EMAIL, i('shield'), LOGO,
-       cur('index'), (' style="color:var(--accent)"' if active == 'services' else ''), i('down'), MEGA,
+       cur('index'), (' style="color:var(--accent)"' if active == 'services' else ''), i('down'), SUBMENU,
        cur('prices'), cur('about'), cur('contacts'),
-       PHONE_HREF, i('phone'), PHONE, PHONE_HREF, PHONE, HOURS, i('menu'))
+       PHONE_HREF, i('phone'), PHONE, PHONE_HREF, PHONE, HOURS)
 
 FOOTER = '''
 <footer class="footer"><div class="container">

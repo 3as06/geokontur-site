@@ -8,46 +8,34 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  // Мобильное меню
+  // Меню под кнопкой с тремя линиями; «Услуги» раскрываются вправо наведением, а на телефоне и с клавиатуры — нажатием
   var burger = document.querySelector('.burger');
   var nav = document.querySelector('.nav');
   if (burger && nav) {
-    burger.addEventListener('click', function () {
-      var open = nav.classList.toggle('is-open');
+    var drop = nav.querySelector('.nav__item--drop');
+    var dropBtn = drop.querySelector('.nav__link');
+    var setDrop = function (open) {
+      drop.classList.toggle('is-open', open);
+      dropBtn.setAttribute('aria-expanded', open);
+    };
+    var setMenu = function (open) {
+      nav.classList.toggle('is-open', open);
       burger.setAttribute('aria-expanded', open);
       burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
-      document.body.style.overflow = open ? 'hidden' : '';
+      document.body.style.overflow = open && window.innerWidth <= 1024 ? 'hidden' : '';
+      if (!open) setDrop(false);
+    };
+    burger.addEventListener('click', function () { setMenu(!nav.classList.contains('is-open')); });
+    dropBtn.addEventListener('click', function () { setDrop(!drop.classList.contains('is-open')); });
+    nav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+    document.addEventListener('click', function (e) {
+      if (nav.classList.contains('is-open') && !nav.contains(e.target) && !burger.contains(e.target)) setMenu(false);
     });
-    nav.addEventListener('click', function (e) {
-      if (e.target.closest('a')) {
-        nav.classList.remove('is-open');
-        burger.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
-      }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); burger.focus(); }
     });
+    window.addEventListener('resize', function () { if (window.innerWidth > 1024) document.body.style.overflow = ''; });
   }
-
-  // Выпадающее меню «Услуги» (клик — для мобильных и клавиатуры)
-  document.querySelectorAll('.nav__item--drop > .nav__link').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var item = btn.parentElement;
-      var open = item.classList.toggle('is-open');
-      btn.setAttribute('aria-expanded', open);
-    });
-  });
-  document.addEventListener('click', function (e) {
-    document.querySelectorAll('.nav__item--drop.is-open').forEach(function (item) {
-      if (!item.contains(e.target) && window.innerWidth > 1024) {
-        item.classList.remove('is-open');
-        item.querySelector('.nav__link').setAttribute('aria-expanded', 'false');
-      }
-    });
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-      document.querySelectorAll('.nav__item--drop.is-open').forEach(function (item) { item.classList.remove('is-open'); });
-    }
-  });
 
   // Подсветка активного раздела в якорном меню
   var anchorLinks = document.querySelectorAll('.anchor-nav a, .price-side a');
@@ -98,8 +86,8 @@
     if (reduce) { if (touch) items.forEach(function (el) { el.classList.add('is-lit'); }); return; }
     onceVisible(five, '0px 0px -20% 0px', function () {
       items.forEach(function (el, i) {
-        setTimeout(function () { el.classList.add('is-lit'); }, 200 + i * 220);
-        if (!touch) setTimeout(function () { el.classList.remove('is-lit'); }, 900 + i * 220);
+        setTimeout(function () { el.classList.add('is-lit'); }, 200 + i * 350);
+        if (!touch) setTimeout(function () { el.classList.remove('is-lit'); }, 1500 + i * 350);
       });
     });
   });
